@@ -3,9 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
-  <script>
-    document.write('<scr'+'ipt src="https://telegram.org"></scr'+'ipt>');
-  </script>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * {
       box-sizing: border-box;
@@ -94,6 +92,17 @@
       background: #2e2e38;
       color: #6b7280;
     }
+    .reset-btn {
+      width: 100%;
+      background: #2a181c;
+      color: #f87171;
+      border: 1px solid #4c1d24;
+      border-radius: 14px;
+      padding: 12px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -168,7 +177,9 @@
       <div class="row"><span style="color:#9ca3af;">Ім'я:</span><span id="profName">—</span></div>
       <div class="row"><span style="color:#9ca3af;">ID акаунта:</span><span id="profId">—</span></div>
       <div class="row"><span style="color:#9ca3af;">Усього тапів:</span><span id="profTaps">0</span></div>
+      <div class="row"><span style="color:#9ca3af;">Збереження:</span><span id="saveStatus" style="color:#34d399;">Активне</span></div>
     </div>
+    <button class="reset-btn" id="resetBtn">Скинути прогрес</button>
   </div>
 
   <!-- Нижнє меню -->
@@ -189,20 +200,61 @@
 
   <script>
     let tg = null;
-    let score = 0;
-    let power = 1;
-    let upgradeCost = 10;
-    let totalTaps = 0;
+    let state = {
+      score: 0,
+      power: 1,
+      upgradeCost: 10,
+      totalTaps: 0
+    };
+    let saveTimer = null;
 
     function updateUI() {
-      document.getElementById("score").textContent = score;
-      document.getElementById("powerText").textContent = power;
-      document.getElementById("btnPower").textContent = power;
-      document.getElementById("lvlText").textContent = power;
-      document.getElementById("profTaps").textContent = totalTaps;
+      document.getElementById("score").textContent = state.score;
+      document.getElementById("powerText").textContent = state.power;
+      document.getElementById("btnPower").textContent = state.power;
+      document.getElementById("lvlText").textContent = state.power;
+      document.getElementById("profTaps").textContent = state.totalTaps;
       const buyBtn = document.getElementById("buyPowerBtn");
-      buyBtn.textContent = upgradeCost + " 💎";
-      buyBtn.disabled = score < upgradeCost;
+      buyBtn.textContent = state.upgradeCost + " 💎";
+      buyBtn.disabled = state.score < state.upgradeCost;
+    }
+
+    function saveProgress() {
+      const raw = JSON.stringify(state);
+      try {
+        localStorage.setItem("app_save_v1", raw);
+      } catch (e) {}
+
+      if (tg?.CloudStorage) {
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+          tg.CloudStorage.setItem("app_save_v1", raw);
+        }, 400);
+      }
+    }
+
+    function loadProgress(callback) {
+      let localData = null;
+      try {
+        const raw = localStorage.getItem("app_save_v1");
+        if (raw) localData = JSON.parse(raw);
+      } catch (e) {}
+
+      if (tg?.CloudStorage) {
+        tg.CloudStorage.getItem("app_save_v1", (err, val) => {
+          if (!err && val) {
+            try {
+              state = Object.assign(state, JSON.parse(val));
+            } catch (e) {}
+          } else if (localData) {
+            state = Object.assign(state, localData);
+          }
+          callback();
+        });
+      } else {
+        if (localData) state = Object.assign(state, localData);
+        callback();
+      }
     }
 
     function switchTab(tabName, el) {
@@ -229,30 +281,42 @@
           document.getElementById("user").textContent = "Привіт, гравцю!";
         }
       }
-      updateUI();
+      loadProgress(() => {
+        updateUI();
+      });
     });
 
     document.getElementById("tapBtn").addEventListener("click", () => {
-      score += power;
-      totalTaps += 1;
+      state.score += state.power;
+      state.totalTaps += 1;
       updateUI();
+      saveProgress();
       if (tg?.HapticFeedback) {
         tg.HapticFeedback.impactOccurred("medium");
       }
     });
 
     document.getElementById("buyPowerBtn").addEventListener("click", () => {
-      if (score >= upgradeCost) {
-        score -= upgradeCost;
-        power += 1;
-        upgradeCost = Math.round(upgradeCost * 1.8);
+      if (state.score >= state.upgradeCost) {
+        state.score -= state.upgradeCost;
+        state.power += 1;
+        state.upgradeCost = Math.round(state.upgradeCost * 1.8);
         updateUI();
+        saveProgress();
         if (tg?.HapticFeedback) {
           tg.HapticFeedback.notificationOccurred("success");
         }
       }
     });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      state = { score: 0, power: 1, upgradeCost: 10, totalTaps: 0 };
+      updateUI();
+      saveProgress();
+      if (tg?.HapticFeedback) {
+        tg.HapticFeedback.notificationOccurred("warning");
+      }
+    });
   </script>
 </body>
 </html>
-

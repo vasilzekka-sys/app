@@ -4,9 +4,15 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=3" />
 </head>
 <body>
+  <div class="top-currencies">
+    <div class="curr-pill" style="color:#38bdf8"><span id="topScore">0</span> 💎</div>
+    <div class="curr-pill" style="color:#fbbf24"><span id="topGold">0</span> 🪙</div>
+  </div>
+
+  <!-- Вкладка 1: Головна -->
   <div id="tab-home" class="screen active">
     <div class="card">
       <div id="user" style="color:#9ca3af;font-size:15px">Завантаження...</div>
@@ -16,8 +22,8 @@
     <button class="tap-btn" id="tapBtn">ТАП +<span id="btnPower">1</span></button>
   </div>
 
+  <!-- Вкладка 2: Рулетка -->
   <div id="tab-wheel" class="screen">
-    <div style="font-size:14px;color:#9ca3af;margin-bottom:4px">Баланс: <strong style="color:#38bdf8" id="wheelBalance">0</strong> 💎</div>
     <div class="wheel-wrap"><div class="pointer"></div><div class="wheel" id="wheel"></div></div>
     <div class="bet-row">
       <button class="bet-chip active" onclick="setBet(10,this)">10 💎</button>
@@ -28,36 +34,78 @@
     <div class="result-box" id="wheelResult">Оберіть ставку та крутіть!</div>
   </div>
 
-  <div id="tab-shop" class="screen">
-    <h3 style="margin-top:0">Покращення</h3>
+  <!-- Вкладка 3: Гараж і Скрині -->
+  <div id="tab-garage" class="screen">
+    <h3 style="margin:0 0 10px">Скрині та Кейси</h3>
+    <div class="cases-grid">
+      <div class="case-card">
+        <div style="font-size:28px">📦</div>
+        <div style="font-weight:700;font-size:14px">Базова</div>
+        <div style="color:#9ca3af;font-size:11px">Авто 15% • 🪙 20%</div>
+        <button class="case-btn" id="caseFreeBtn" onclick="openCase('free')">Безкоштовно</button>
+      </div>
+      <div class="case-card">
+        <div style="font-size:28px">🥈</div>
+        <div style="font-weight:700;font-size:14px">Тюнінг</div>
+        <div style="color:#9ca3af;font-size:11px">Авто 20% • 🪙 30%</div>
+        <button class="case-btn" id="caseSilverBtn" onclick="openCase('silver')">150 💎</button>
+      </div>
+      <div class="case-card">
+        <div style="font-size:28px">💎</div>
+        <div style="font-weight:700;font-size:14px">Автосалон</div>
+        <div style="color:#9ca3af;font-size:11px">Авто 25% • 🪙 40%</div>
+        <button class="case-btn" id="caseDiaBtn" onclick="openCase('dia')">600 💎</button>
+      </div>
+      <div class="case-card gold">
+        <div style="font-size:28px">👑</div>
+        <div style="font-weight:700;font-size:14px;color:#fbbf24">Золотий сейф</div>
+        <div style="color:#d97706;font-size:11px">Топ-авто 60%!</div>
+        <button class="case-btn" id="caseGoldBtn" onclick="openCase('gold')">15 🪙</button>
+      </div>
+    </div>
+
+    <h3 style="margin:4px 0 10px">Мій автопарк (<span id="carsCount">0</span>/12)</h3>
+    <div class="cars-grid" id="carsGrid"></div>
+  </div>
+
+  <!-- Вкладка 4: Меню (Апгрейди + Профіль) -->
+  <div id="tab-menu" class="screen">
+    <h3 style="margin:0 0 10px">Покращення</h3>
     <div class="upgrade-item">
-      <div><div style="font-weight:700;font-size:16px">⚡ Сила кліку (+1)</div><div style="color:#9ca3af;font-size:13px;margin-top:4px">Рівень: <span id="lvlText">1</span></div></div>
+      <div><div style="font-weight:700;font-size:15px">⚡ Сила кліку (+1)</div><div style="color:#9ca3af;font-size:12px">Рівень: <span id="lvlText">1</span></div></div>
       <button class="buy-btn" id="buyPowerBtn">10 💎</button>
     </div>
     <div class="upgrade-item">
-      <div><div style="font-weight:700;font-size:16px">🤖 Авто-майнер (+1 / 3с)</div><div style="color:#9ca3af;font-size:13px;margin-top:4px">Рівень: <span id="autoLvlText">0</span></div></div>
+      <div><div style="font-weight:700;font-size:15px">🤖 Авто-майнер (+1/3с)</div><div style="color:#9ca3af;font-size:12px">Рівень: <span id="autoLvlText">0</span></div></div>
       <button class="buy-btn" id="buyAutoBtn">50 💎</button>
     </div>
-  </div>
 
-  <div id="tab-profile" class="screen">
-    <h3 style="margin-top:0">Ваш профіль</h3>
-    <div class="card" style="text-align:left">
+    <h3 style="margin:12px 0 10px">Профіль</h3>
+    <div class="card" style="text-align:left;padding:14px">
       <div class="row"><span style="color:#9ca3af">Ім'я:</span><span id="profName">—</span></div>
-      <div class="row"><span style="color:#9ca3af">ID акаунта:</span><span id="profId">—</span></div>
-      <div class="row"><span style="color:#9ca3af">Усього тапів:</span><span id="profTaps">0</span></div>
-      <div class="row"><span style="color:#9ca3af">Обертань рулетки:</span><span id="profSpins">0</span></div>
+      <div class="row"><span style="color:#9ca3af">ID:</span><span id="profId">—</span></div>
+      <div class="row"><span style="color:#9ca3af">Тапів / Рулетка:</span><span><span id="profTaps">0</span> / <span id="profSpins">0</span></span></div>
     </div>
     <button class="reset-btn" id="resetBtn">Скинути прогрес</button>
+  </div>
+
+  <!-- Модалка виграшу зі скрині -->
+  <div class="modal" id="rewardModal">
+    <div class="modal-box">
+      <div id="modalIcon" style="font-size:52px;margin-bottom:8px">🎁</div>
+      <div id="modalTitle" style="font-weight:800;font-size:20px;margin-bottom:6px">Нагорода!</div>
+      <div id="modalDesc" style="color:#9ca3af;font-size:14px;margin-bottom:18px">Ви отримали приз</div>
+      <button class="spin-btn" onclick="closeModal()">ЗАБРАТИ</button>
+    </div>
   </div>
 
   <nav class="bottom-nav">
     <button class="nav-btn active" onclick="switchTab('home',this)"><span class="icon">💎</span><span>Головна</span></button>
     <button class="nav-btn" onclick="switchTab('wheel',this)"><span class="icon">🎡</span><span>Рулетка</span></button>
-    <button class="nav-btn" onclick="switchTab('shop',this)"><span class="icon">🚀</span><span>Апгрейди</span></button>
-    <button class="nav-btn" onclick="switchTab('profile',this)"><span class="icon">👤</span><span>Профіль</span></button>
+    <button class="nav-btn" onclick="switchTab('garage',this)"><span class="icon">🏎️</span><span>Гараж</span></button>
+    <button class="nav-btn" onclick="switchTab('menu',this)"><span class="icon">🚀</span><span>Меню</span></button>
   </nav>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

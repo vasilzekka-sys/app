@@ -3,11 +3,17 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script>
+    document.write('<scr'+'ipt src="https://telegram.org"></scr'+'ipt>');
+  </script>
   <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
     body {
       margin: 0;
-      padding: 24px 16px;
+      padding: 20px 16px 90px;
       font-family: -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: #121212;
       color: #ffffff;
@@ -15,14 +21,28 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
+      min-height: 100vh;
+    }
+    .screen {
+      display: none;
+      width: 100%;
+      max-width: 380px;
+      flex-direction: column;
+      align-items: center;
+      animation: fadeIn 0.15s ease;
+    }
+    .screen.active {
+      display: flex;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
     }
     .card {
       width: 100%;
-      max-width: 360px;
       background: #1e1e24;
       border-radius: 18px;
       padding: 20px;
-      box-sizing: border-box;
       margin-bottom: 24px;
       border: 1px solid #2e2e38;
     }
@@ -32,9 +52,9 @@
       color: #38bdf8;
       margin: 8px 0;
     }
-    .btn {
-      width: 180px;
-      height: 180px;
+    .tap-btn {
+      width: 185px;
+      height: 185px;
       border-radius: 50%;
       border: none;
       background: linear-gradient(135deg, #2563eb, #38bdf8);
@@ -45,38 +65,194 @@
       cursor: pointer;
       transition: transform 0.1s;
     }
-    .btn:active {
-      transform: scale(0.94);
+    .tap-btn:active {
+      transform: scale(0.93);
+    }
+    .upgrade-item {
+      width: 100%;
+      background: #1e1e24;
+      border: 1px solid #2e2e38;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      text-align: left;
+    }
+    .buy-btn {
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .buy-btn:disabled {
+      background: #2e2e38;
+      color: #6b7280;
+    }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #18181f;
+      border-top: 1px solid #2e2e38;
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 8px calc(10px + env(safe-area-inset-bottom));
+      z-index: 100;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: #6b7280;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      flex: 1;
+    }
+    .nav-btn span.icon {
+      font-size: 20px;
+    }
+    .nav-btn.active {
+      color: #38bdf8;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid #2e2e38;
+      font-size: 15px;
+    }
+    .row:last-child {
+      border-bottom: none;
     }
   </style>
 </head>
 <body>
-  <div class="card">
-    <div id="user" style="color: #9ca3af; font-size: 15px;">Завантаження...</div>
-    <div class="balance"><span id="score">0</span> 💎</div>
-    <div style="color: #6b7280; font-size: 13px;">Ваш тестовий баланс</div>
+
+  <!-- Вкладка 1: Головна -->
+  <div id="tab-home" class="screen active">
+    <div class="card">
+      <div id="user" style="color: #9ca3af; font-size: 15px;">Завантаження...</div>
+      <div class="balance"><span id="score">0</span> 💎</div>
+      <div style="color: #6b7280; font-size: 13px;">За тап: +<span id="powerText">1</span> 💎</div>
+    </div>
+    <button class="tap-btn" id="tapBtn">ТАП +<span id="btnPower">1</span></button>
   </div>
 
-  <button class="btn" id="tapBtn">ТАП +1</button>
+  <!-- Вкладка 2: Покращення -->
+  <div id="tab-shop" class="screen">
+    <h3 style="margin-top: 0;">Покращення</h3>
+    <div class="upgrade-item">
+      <div>
+        <div style="font-weight: 700; font-size: 16px;">⚡ Сила кліку (+1)</div>
+        <div style="color: #9ca3af; font-size: 13px; margin-top: 4px;">Рівень: <span id="lvlText">1</span></div>
+      </div>
+      <button class="buy-btn" id="buyPowerBtn">10 💎</button>
+    </div>
+  </div>
+
+  <!-- Вкладка 3: Профіль -->
+  <div id="tab-profile" class="screen">
+    <h3 style="margin-top: 0;">Ваш профіль</h3>
+    <div class="card" style="text-align: left;">
+      <div class="row"><span style="color:#9ca3af;">Ім'я:</span><span id="profName">—</span></div>
+      <div class="row"><span style="color:#9ca3af;">ID акаунта:</span><span id="profId">—</span></div>
+      <div class="row"><span style="color:#9ca3af;">Усього тапів:</span><span id="profTaps">0</span></div>
+    </div>
+  </div>
+
+  <!-- Нижнє меню -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="switchTab('home', this)">
+      <span class="icon">💎</span>
+      <span>Головна</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('shop', this)">
+      <span class="icon">🚀</span>
+      <span>Апгрейди</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('profile', this)">
+      <span class="icon">👤</span>
+      <span>Профіль</span>
+    </button>
+  </nav>
 
   <script>
-    const tg = window.Telegram.WebApp;
-    tg.ready();
-    tg.expand();
-
-    const user = tg.initDataUnsafe?.user;
-    document.getElementById("user").textContent = user
-      ? `Привіт, ${user.first_name}!`
-      : "Тестовий режим";
-
+    let tg = null;
     let score = 0;
-    document.getElementById("tapBtn").addEventListener("click", () => {
-      score += 1;
+    let power = 1;
+    let upgradeCost = 10;
+    let totalTaps = 0;
+
+    function updateUI() {
       document.getElementById("score").textContent = score;
-      if (tg.HapticFeedback) {
+      document.getElementById("powerText").textContent = power;
+      document.getElementById("btnPower").textContent = power;
+      document.getElementById("lvlText").textContent = power;
+      document.getElementById("profTaps").textContent = totalTaps;
+      const buyBtn = document.getElementById("buyPowerBtn");
+      buyBtn.textContent = upgradeCost + " 💎";
+      buyBtn.disabled = score < upgradeCost;
+    }
+
+    function switchTab(tabName, el) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + tabName).classList.add("active");
+      el.classList.add("active");
+      if (tg?.HapticFeedback) {
+        tg.HapticFeedback.selectionChanged();
+      }
+    }
+
+    window.addEventListener("load", () => {
+      tg = window.Telegram?.WebApp;
+      if (tg) {
+        tg.ready();
+        tg.expand();
+        const user = tg.initDataUnsafe?.user;
+        if (user) {
+          document.getElementById("user").textContent = `Привіт, ${user.first_name}!`;
+          document.getElementById("profName").textContent = user.first_name;
+          document.getElementById("profId").textContent = user.id;
+        } else {
+          document.getElementById("user").textContent = "Привіт, гравцю!";
+        }
+      }
+      updateUI();
+    });
+
+    document.getElementById("tapBtn").addEventListener("click", () => {
+      score += power;
+      totalTaps += 1;
+      updateUI();
+      if (tg?.HapticFeedback) {
         tg.HapticFeedback.impactOccurred("medium");
+      }
+    });
+
+    document.getElementById("buyPowerBtn").addEventListener("click", () => {
+      if (score >= upgradeCost) {
+        score -= upgradeCost;
+        power += 1;
+        upgradeCost = Math.round(upgradeCost * 1.8);
+        updateUI();
+        if (tg?.HapticFeedback) {
+          tg.HapticFeedback.notificationOccurred("success");
+        }
       }
     });
   </script>
 </body>
 </html>
+

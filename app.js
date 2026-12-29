@@ -1,4 +1,4 @@
-let tg=null,state={score:0,power:1,upgradeCost:10,totalTaps:0,totalSpins:0},saveTimer=null;
+let tg=null,state={score:0,power:1,upgradeCost:10,autoLevel:0,autoCost:50,totalTaps:0,totalSpins:0},saveTimer=null;
 const sectors=[{l:"0x",m:0},{l:"1.5x",m:1.5},{l:"0x",m:0},{l:"2x",m:2},{l:"0x",m:0},{l:"1.5x",m:1.5},{l:"2x",m:2},{l:"5x",m:5}];
 let currentBet=10,isSpinning=false,currentRotation=0;
 
@@ -16,12 +16,16 @@ function updateUI(){
   document.getElementById("score").textContent=state.score;
   document.getElementById("wheelBalance").textContent=state.score;
   document.getElementById("powerText").textContent=state.power;
+  document.getElementById("autoText").textContent=state.autoLevel||0;
   document.getElementById("btnPower").textContent=state.power;
   document.getElementById("lvlText").textContent=state.power;
+  document.getElementById("autoLvlText").textContent=state.autoLevel||0;
   document.getElementById("profTaps").textContent=state.totalTaps;
   document.getElementById("profSpins").textContent=state.totalSpins||0;
   const b=document.getElementById("buyPowerBtn");
   b.textContent=state.upgradeCost+" 💎";b.disabled=state.score<state.upgradeCost;
+  const ab=document.getElementById("buyAutoBtn");
+  ab.textContent=(state.autoCost||50)+" 💎";ab.disabled=state.score<(state.autoCost||50);
   const sp=document.getElementById("spinBtn");
   sp.textContent=`КРУТИТИ ЗА ${currentBet} 💎`;sp.disabled=isSpinning||state.score<currentBet;
 }
@@ -82,6 +86,13 @@ document.getElementById("spinBtn").addEventListener("click",()=>{
   },3550);
 });
 
+setInterval(()=>{
+  if((state.autoLevel||0)>0){
+    state.score+=state.autoLevel;
+    updateUI();saveProgress();
+  }
+},3000);
+
 window.addEventListener("load",()=>{
   buildWheel();tg=window.Telegram?.WebApp;
   if(tg){
@@ -106,9 +117,18 @@ document.getElementById("buyPowerBtn").addEventListener("click",()=>{
   }
 });
 
+document.getElementById("buyAutoBtn").addEventListener("click",()=>{
+  const cost=state.autoCost||50;
+  if(state.score>=cost){
+    state.score-=cost;state.autoLevel=(state.autoLevel||0)+1;state.autoCost=Math.round(cost*2.2);
+    updateUI();saveProgress();
+    if(tg?.HapticFeedback)tg.HapticFeedback.notificationOccurred("success");
+  }
+});
+
 document.getElementById("resetBtn").addEventListener("click",()=>{
   if(isSpinning)return;
-  state={score:0,power:1,upgradeCost:10,totalTaps:0,totalSpins:0};
+  state={score:0,power:1,upgradeCost:10,autoLevel:0,autoCost:50,totalTaps:0,totalSpins:0};
   updateUI();saveProgress();
   if(tg?.HapticFeedback)tg.HapticFeedback.notificationOccurred("warning");
 });
